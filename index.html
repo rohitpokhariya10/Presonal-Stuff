@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I LOVE YOU PRACHI</title>
+  <style>
+    :root{
+      --bg1: #ff0844;
+      --bg2: #ffb199;
+      --accent: #d60033;
+      --glass: rgba(255,255,255,0.85);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:"Poppins",system-ui,Arial,Helvetica,sans-serif}
+
+    /* full-screen centered layout */
+    .main{
+      min-height:100vh;
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      position:relative;
+      overflow:hidden;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      padding:clamp(18px,3vw,40px);
+    }
+
+    /* content card to keep things centered on small screens */
+    .card{
+      max-width:1100px;
+      width:100%;
+      display:flex;
+      gap:1.25rem;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      text-align:center;
+      padding:clamp(18px,3.5vw,36px);
+      border-radius:18px;
+      backdrop-filter: blur(6px) saturate(120%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+      z-index:4;
+    }
+
+    h1.title{
+      color:white;
+      font-size:clamp(20px,3.5vw,36px);
+      letter-spacing:0.6px;
+      text-shadow:0 6px 22px rgba(0,0,0,0.35);
+    }
+
+    p.subtitle{
+      color:rgba(255,255,255,0.95);
+      font-size:clamp(14px,1.6vw,18px);
+      opacity:0.95;
+    }
+
+    .btn{
+      background:var(--glass);
+      color:var(--accent);
+      padding:clamp(12px,2.2vw,18px) clamp(18px,4vw,38px);
+      border-radius:999px;
+      border:none;
+      font-size:clamp(16px,2.4vw,26px);
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      transition: transform .18s ease, box-shadow .18s ease;
+      z-index:6;
+    }
+    .btn:active{transform:translateY(2px) scale(.99)}
+    .btn:hover{transform:translateY(-6px) scale(1.03)}
+
+    /* floating hearts (absolute within .main) */
+    .heart{
+      position:absolute;
+      font-size:clamp(12px,3vw,28px);
+      animation: floatUp linear infinite;
+      opacity:.85;
+      pointer-events:none;
+      z-index:2;
+      will-change:transform,opacity;
+    }
+    @keyframes floatUp{
+      0%{transform:translateY(10vh) scale(.9);opacity:0}
+      10%{opacity:1}
+      100%{transform:translateY(-120vh) scale(1.5);opacity:0}
+    }
+
+    /* love sentences that pop on click */
+    .loveText{
+      position:absolute;
+      font-weight:600;
+      font-size:clamp(12px,2vw,20px);
+      text-shadow:0 6px 18px rgba(0,0,0,0.35);
+      user-select:none;
+      white-space:nowrap;
+      transform-origin:center;
+      z-index:5;
+      pointer-events:none;
+    }
+
+    /* responsive layout tweaks */
+    @media (min-width:900px){
+      .card{flex-direction:row;padding:36px}
+    }
+
+    @media (max-width:420px){
+      .card{padding:18px}
+      .heart{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="main" id="main">
+    <div class="card">
+      <div>
+        <h1 class="title">I LOVE YOU, PRACHI ❤️</h1>
+        <p class="subtitle">Click the button — sweet lines in many languages will float for you.......</p>
+      </div>
+      <button class="btn" id="btn">Click Here Cutie</button>
+    </div>
+  </div>
+
+  <script>
+    const main = document.getElementById('main');
+    const btn = document.getElementById('btn');
+
+   const phrases = [
+"I love you Prachi ❤️ (English)",
+"मैं तुमसे प्यार करता हूँ प्राची (Hindi)",
+"আমি তোমাকে ভালোবাসি প্রাচি (Bengali)",
+"நான் உன்னை காதலிக்கிறேன் பிராச்சி (Tamil)",
+"నేను నిన్ను ప్రేమిస్తున్నాను ప్రాచీ (Telugu)",
+"ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ ಪ್ರಾಚಿ (Kannada)",
+"ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു പ്രാചി (Malayalam)",
+"ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਪ੍ਰਾਚੀ (Punjabi)",
+"હું તને પ્રેમ કરું છુ પ્રાચી (Gujarati)",
+"ମୁଁ ତୁମକୁ ଭଲ ପାଏ ପ୍ରାଚୀ (Odia)",
+"मैं तोहरे से प्यार करता प्राची (Bhojpuri)",
+"मै तुज्जलाई प्रीती करतो प्राची (Marathi)",
+"आँ मी तुंका मोग करता प्राची (Konkani)",
+"म प्यार करथौं प्राची (Chhattisgarhi)",
+"हम तोहसे मोहब्बत करेख प्राची (Magahi)",
+"মই আপুনি ভাল পাওঁ প্রাচি (Assamese)",
+"आँह प्राची के प्रेम करी (Maithili)",
+"मी तोरा से नेह करूँ प्राची (Awadhi)",
+"ए रहै मैं तैनै प्यार करूँ प्राची (Haryanvi)",
+"मं तोके जाय करथौं प्राची (Bagheli)",
+"हम रउआ से प्यार करि लेनी प्राची (Angika)",
+"Saranghae Prachi (Korean)",
+"Aishiteru Prachi (Japanese)",
+"Wo ai ni Prachi (Chinese)",
+"Ti amo Prachi (Italian)",
+"Te amo Prachi (Spanish)",
+"Je t’aime Prachi (French)",
+"Ich liebe dich Prachi (German)",
+"Eu te amo Prachi (Portuguese)",
+"Ya tebya lyublyu Prachi (Russian)",
+"Aloha wau ia ‘oe Prachi (Hawaiian)",
+"Nakupenda Prachi (Swahili)",
+"Saya cinta kamu Prachi (Indonesian)",
+"Kocham Cię Prachi (Polish)",
+"Jeg elsker dig Prachi (Danish)",
+"Jeg elsker deg Prachi (Norwegian)",
+"Ég elska þig Prachi (Icelandic)",
+"Aš tave myliu Prachi (Lithuanian)",
+"Es tevi milu Prachi (Latvian)",
+"Volim te Prachi (Croatian)",
+"Milujem ťa Prachi (Slovak)",
+"T'estimo Prachi (Catalan)",
+"Ta gra agam ort Prachi (Irish)",
+"Ana behibek Prachi (Arabic)",
+"Ahabak Prachi (Arabic–Levant)",
+"Phom rak khun Prachi (Thai)",
+"Saya sayang kamu Prachi (Malay)",
+"Mahal kita Prachi (Filipino)",
+"Mi amas vin Prachi (Esperanto)",
+"Te iubesc Prachi (Romanian)",
+"Obicham te Prachi (Bulgarian)",
+"Seni seviyorum Prachi (Turkish)",
+"Minä rakastan sinua Prachi (Finnish)",
+"Jag älskar dig Prachi (Swedish)",
+"Amo-te Prachi (European Portuguese)",
+"Āśāma Prāci (Sanskrit)",
+
+];
+
+    /* Helper: keep pop-up inside viewport and avoid clipping */
+    function clampPosition(xPercent, yPercent, elWidth, elHeight){
+      // convert percent to px using viewport sizes
+      const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+      const x = (xPercent/100) * vw;
+      const y = (yPercent/100) * vh;
+
+      const margin = 12; // px buffer from edges
+      let left = Math.max(margin, Math.min(x, vw - elWidth - margin));
+      let top = Math.max(margin, Math.min(y, vh - elHeight - margin));
+
+      return {left, top};
+    }
+
+    /* create floating hearts periodically */
+    function createHeart(){
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '❤️';
+
+      // size and horizontal position
+      const size = Math.random() * 18 + 12; // 12px - 30px
+      heart.style.fontSize = size + 'px';
+      heart.style.left = (Math.random() * 100) + '%';
+
+      // random duration and delay for variety
+      const dur = 4 + Math.random()*6; // 4s - 10s
+      heart.style.animationDuration = dur + 's';
+      heart.style.opacity = (0.6 + Math.random()*0.4);
+
+      main.appendChild(heart);
+
+      setTimeout(()=>{
+        heart.remove();
+      }, (dur + 0.5) * 1000);
+    }
+
+    const heartInterval = setInterval(createHeart, 420);
+
+    /* on button click: show a phrase safely inside viewport */
+    btn.addEventListener('click', () => {
+      const idx = Math.floor(Math.random() * phrases.length);
+      const text = phrases[idx];
+
+      const el = document.createElement('div');
+      el.className = 'loveText';
+      el.textContent = text;
+
+      document.body.appendChild(el); // temporarily append to measure
+      const rect = el.getBoundingClientRect();
+      el.remove();
+
+      // pick random percent position but then clamp to viewport so it doesn't overflow
+      const rx = Math.random() * 90 + 5; // 5% - 95%
+      const ry = Math.random() * 80 + 5; // 5% - 85%
+      const pos = clampPosition(rx, ry, rect.width, rect.height);
+
+      el.style.left = pos.left + 'px';
+      el.style.top = pos.top + 'px';
+
+      // color and animation
+      el.style.color = `rgb(${~~(Math.random()*200+30)}, ${~~(Math.random()*200+30)}, ${~~(Math.random()*200+30)})`;
+      el.style.transform = 'scale(0.9)';
+      el.style.opacity = '0';
+
+      main.appendChild(el);
+
+      // animate: pop + float up then fade
+      const animDur = 2400; // ms
+      requestAnimationFrame(()=>{
+        el.style.transition = `transform ${animDur}ms cubic-bezier(.2,.9,.2,1), opacity ${animDur}ms ease, top ${animDur}ms ease`;
+        el.style.transform = 'scale(1.12)';
+        el.style.opacity = '1';
+        // nudge up slightly
+        const upPx = Math.max(18, Math.min(80, rect.height));
+        el.style.top = (pos.top - upPx) + 'px';
+      });
+
+      // remove after animation
+      setTimeout(()=>{
+        // fade out
+        el.style.opacity = '0';
+        setTimeout(()=>el.remove(), 600);
+      }, animDur + 600);
+    });
+
+    /* accessibility: allow Enter/Space to trigger button */
+    btn.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+    });
+
+    /* cleanup on unload */
+    window.addEventListener('beforeunload', ()=>{
+      clearInterval(heartInterval);
+    });
+  </script>
+</body>
+</html>
